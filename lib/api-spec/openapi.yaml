@@ -3,13 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Financial Fraud Intelligence Network API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: blacklist
+    description: Fraud blacklist operations
+  - name: patterns
+    description: Fraud pattern operations
+  - name: alerts
+    description: Threat alert operations
+  - name: clusters
+    description: AI fraud cluster operations
+  - name: institutions
+    description: Network institution operations
+  - name: dashboard
+    description: Dashboard summary operations
+
 paths:
   /healthz:
     get:
@@ -24,6 +37,456 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /blacklist:
+    get:
+      operationId: listBlacklistEntries
+      tags: [blacklist]
+      summary: List all fraud blacklist entries
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: riskLevel
+          in: query
+          schema:
+            type: string
+        - name: entityType
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of blacklist entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BlacklistEntry"
+    post:
+      operationId: createBlacklistEntry
+      tags: [blacklist]
+      summary: Add an entity to the fraud blacklist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlacklistEntryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlacklistEntry"
+
+  /blacklist/{id}:
+    get:
+      operationId: getBlacklistEntry
+      tags: [blacklist]
+      summary: Get a specific blacklist entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Blacklist entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlacklistEntry"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBlacklistEntry
+      tags: [blacklist]
+      summary: Update a blacklist entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlacklistEntryUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlacklistEntry"
+    delete:
+      operationId: deleteBlacklistEntry
+      tags: [blacklist]
+      summary: Remove a blacklist entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /patterns:
+    get:
+      operationId: listFraudPatterns
+      tags: [patterns]
+      summary: List fraud patterns shared across the network
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of fraud patterns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FraudPattern"
+    post:
+      operationId: createFraudPattern
+      tags: [patterns]
+      summary: Share a new fraud pattern
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FraudPatternInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudPattern"
+
+  /patterns/{id}:
+    get:
+      operationId: getFraudPattern
+      tags: [patterns]
+      summary: Get a specific fraud pattern
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fraud pattern
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudPattern"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateFraudPattern
+      tags: [patterns]
+      summary: Update a fraud pattern
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FraudPatternUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudPattern"
+    delete:
+      operationId: deleteFraudPattern
+      tags: [patterns]
+      summary: Delete a fraud pattern
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /alerts:
+    get:
+      operationId: listThreatAlerts
+      tags: [alerts]
+      summary: List real-time threat alerts
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of threat alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ThreatAlert"
+    post:
+      operationId: createThreatAlert
+      tags: [alerts]
+      summary: Create a new threat alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThreatAlertInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreatAlert"
+
+  /alerts/{id}:
+    get:
+      operationId: getThreatAlert
+      tags: [alerts]
+      summary: Get a specific threat alert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Threat alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreatAlert"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateThreatAlert
+      tags: [alerts]
+      summary: Update a threat alert status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThreatAlertUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreatAlert"
+
+  /clusters:
+    get:
+      operationId: listFraudClusters
+      tags: [clusters]
+      summary: List AI-detected fraud clusters
+      responses:
+        "200":
+          description: List of fraud clusters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FraudCluster"
+    post:
+      operationId: createFraudCluster
+      tags: [clusters]
+      summary: Create a fraud cluster
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FraudClusterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudCluster"
+
+  /clusters/{id}:
+    get:
+      operationId: getFraudCluster
+      tags: [clusters]
+      summary: Get a specific fraud cluster
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fraud cluster
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudCluster"
+        "404":
+          description: Not found
+
+  /institutions:
+    get:
+      operationId: listInstitutions
+      tags: [institutions]
+      summary: List network member institutions
+      responses:
+        "200":
+          description: List of institutions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Institution"
+    post:
+      operationId: createInstitution
+      tags: [institutions]
+      summary: Add an institution to the network
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitutionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Institution"
+
+  /institutions/{id}:
+    get:
+      operationId: getInstitution
+      tags: [institutions]
+      summary: Get a specific institution
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Institution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Institution"
+        "404":
+          description: Not found
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get network-wide threat intelligence summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/threat-trends:
+    get:
+      operationId: getThreatTrends
+      tags: [dashboard]
+      summary: Get threat activity trends over time
+      responses:
+        "200":
+          description: Threat trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ThreatTrendPoint"
+
+  /dashboard/top-patterns:
+    get:
+      operationId: getTopPatterns
+      tags: [dashboard]
+      summary: Get top emerging fraud patterns
+      responses:
+        "200":
+          description: Top fraud patterns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FraudPattern"
+
+  /dashboard/risk-breakdown:
+    get:
+      operationId: getRiskBreakdown
+      tags: [dashboard]
+      summary: Get risk level distribution across network
+      responses:
+        "200":
+          description: Risk breakdown by category
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RiskBreakdownItem"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +497,313 @@ components:
       required:
         - status
 
+    BlacklistEntry:
+      type: object
+      required: [id, entityType, identifier, riskScore, riskLevel, reportedBy, reportedAt, status]
+      properties:
+        id:
+          type: integer
+        entityType:
+          type: string
+          description: "account, ip, device, email, phone"
+        identifier:
+          type: string
+        riskScore:
+          type: number
+        riskLevel:
+          type: string
+          description: "critical, high, medium, low"
+        reportedBy:
+          type: string
+        reportedAt:
+          type: string
+        status:
+          type: string
+          description: "active, resolved, under_review"
+        tags:
+          type: array
+          items:
+            type: string
+        notes:
+          type: ["string", "null"]
+
+    BlacklistEntryInput:
+      type: object
+      required: [entityType, identifier, riskScore, riskLevel, reportedBy]
+      properties:
+        entityType:
+          type: string
+        identifier:
+          type: string
+        riskScore:
+          type: number
+        riskLevel:
+          type: string
+        reportedBy:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        notes:
+          type: string
+
+    BlacklistEntryUpdate:
+      type: object
+      properties:
+        riskScore:
+          type: number
+        riskLevel:
+          type: string
+        status:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        notes:
+          type: string
+
+    FraudPattern:
+      type: object
+      required: [id, name, description, category, confidence, affectedInstitutions, detectedAt, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          description: "account_takeover, synthetic_identity, card_fraud, money_laundering, phishing, insider_threat"
+        confidence:
+          type: number
+          description: "0-100 confidence score"
+        affectedInstitutions:
+          type: integer
+        detectedAt:
+          type: string
+        status:
+          type: string
+          description: "active, monitoring, resolved"
+        indicators:
+          type: array
+          items:
+            type: string
+        sharedBy:
+          type: ["string", "null"]
+
+    FraudPatternInput:
+      type: object
+      required: [name, description, category, confidence, sharedBy]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        confidence:
+          type: number
+        sharedBy:
+          type: string
+        indicators:
+          type: array
+          items:
+            type: string
+
+    FraudPatternUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        confidence:
+          type: number
+        status:
+          type: string
+        indicators:
+          type: array
+          items:
+            type: string
+
+    ThreatAlert:
+      type: object
+      required: [id, type, severity, title, description, detectedAt, status, affectedEntities]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          description: "anomaly, pattern_match, blacklist_hit, cluster_alert"
+        severity:
+          type: string
+          description: "critical, high, medium, low"
+        title:
+          type: string
+        description:
+          type: string
+        detectedAt:
+          type: string
+        status:
+          type: string
+          description: "open, investigating, resolved, false_positive"
+        affectedEntities:
+          type: integer
+        institutionId:
+          type: ["integer", "null"]
+        relatedPatternId:
+          type: ["integer", "null"]
+
+    ThreatAlertInput:
+      type: object
+      required: [type, severity, title, description]
+      properties:
+        type:
+          type: string
+        severity:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        affectedEntities:
+          type: integer
+        institutionId:
+          type: integer
+        relatedPatternId:
+          type: integer
+
+    ThreatAlertUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        severity:
+          type: string
+
+    FraudCluster:
+      type: object
+      required: [id, name, patternType, memberCount, riskLevel, firstDetected, lastActivity, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        patternType:
+          type: string
+          description: "velocity_fraud, mule_network, synthetic_ring, account_takeover_ring"
+        memberCount:
+          type: integer
+        riskLevel:
+          type: string
+          description: "critical, high, medium, low"
+        firstDetected:
+          type: string
+        lastActivity:
+          type: string
+        status:
+          type: string
+          description: "active, dismantled, monitoring"
+        aiConfidence:
+          type: number
+        description:
+          type: ["string", "null"]
+
+    FraudClusterInput:
+      type: object
+      required: [name, patternType, memberCount, riskLevel, aiConfidence]
+      properties:
+        name:
+          type: string
+        patternType:
+          type: string
+        memberCount:
+          type: integer
+        riskLevel:
+          type: string
+        aiConfidence:
+          type: number
+        description:
+          type: string
+
+    Institution:
+      type: object
+      required: [id, name, type, country, status, joinedAt, contributionCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          description: "bank, fintech, credit_union, payment_processor, insurance"
+        country:
+          type: string
+        status:
+          type: string
+          description: "active, pending, suspended"
+        joinedAt:
+          type: string
+        contributionCount:
+          type: integer
+        threatsPrevented:
+          type: integer
+
+    InstitutionInput:
+      type: object
+      required: [name, type, country]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        country:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [totalBlacklistEntries, activeAlerts, fraudPatternsShared, aiClustersDetected, networkInstitutions, threatsPreventedThisMonth, criticalAlerts, highRiskEntities]
+      properties:
+        totalBlacklistEntries:
+          type: integer
+        activeAlerts:
+          type: integer
+        fraudPatternsShared:
+          type: integer
+        aiClustersDetected:
+          type: integer
+        networkInstitutions:
+          type: integer
+        threatsPreventedThisMonth:
+          type: integer
+        criticalAlerts:
+          type: integer
+        highRiskEntities:
+          type: integer
+
+    ThreatTrendPoint:
+      type: object
+      required: [date, alerts, patterns, blacklistHits]
+      properties:
+        date:
+          type: string
+        alerts:
+          type: integer
+        patterns:
+          type: integer
+        blacklistHits:
+          type: integer
+
+    RiskBreakdownItem:
+      type: object
+      required: [category, count, percentage]
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number

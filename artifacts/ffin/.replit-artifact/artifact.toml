@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Financial Fraud Intelligence Network"
+version = "1.0.0"
+id = "artifacts/ffin"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24683
+
+[services.development]
+run = "pnpm --filter @workspace/ffin run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ffin", "run", "build" ]
+publicDir = "artifacts/ffin/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24683"
+BASE_PATH = "/"
