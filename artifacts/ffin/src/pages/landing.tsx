@@ -9,7 +9,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-6 w-6 text-primary" />
-            <span className="font-bold text-lg tracking-tight uppercase">FFIN</span>
+            <span className="font-bold text-lg tracking-tight uppercase">FinSecure</span>
           </div>
           <div className="flex items-center gap-4">
             <Button variant="ghost" className="text-muted-foreground hover:text-foreground">Documentation</Button>
@@ -120,10 +120,10 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-muted-foreground" />
-            <span className="font-bold tracking-tight text-muted-foreground">FFIN</span>
+            <span className="font-bold tracking-tight text-muted-foreground">FinSecure</span>
           </div>
           <div className="text-sm text-muted-foreground">
-            &copy; 2025 Financial Fraud Intelligence Network. All rights reserved.
+            &copy; 2026 FinSecure. All rights reserved.
           </div>
         </div>
       </footer>

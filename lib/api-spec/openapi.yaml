@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
-  title: Api
+  title: FinSecure
   version: 0.1.0
-  description: Financial Fraud Intelligence Network API
+  description: FinSecure — Financial Fraud Intelligence Network API
 servers:
   - url: /api
     description: Base API path
